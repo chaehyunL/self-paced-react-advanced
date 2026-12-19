@@ -6,59 +6,57 @@ import Aside from "./components/aside/Aside";
 import { RESTAURANTS } from "./data/restaurants";
 import { useState, useEffect } from "react";
 
-import {useSelector,useDispatch} from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { setCategory } from "./store/categorySlice";
 
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
+
 function App() {
-  
-  const category =useSelector(
-    (state) =>state.category.selectedCategory
+  const queryClinet = useQueryClient();
+  const category = useSelector(
+    (state) => state.category.selectedCategory
   );
 
-  const dispatch =useDispatch();
+  const dispatch = useDispatch();
 
   const [isRestaurantInfoModalOpen, setIsRestaurantInfoModalOpen] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [restaurants, setRestaurants] = useState(RESTAURANTS);
+  const {
+    data: restaurants = [],
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["restaurants"],
+    queryFn: fetchRestaurants,
+  });
 
   const fetchRestaurants = async () => {
-    try {
-      const response = await fetch("http://localhost:3000/restaurants");
-      const data = await response.json();
-      setRestaurants(data);
-    } catch (error) {
-      console.error("레스토랑 목록 데이터를 불러오는데 실패", error);
-    }
+    const response = await axios.get("https://locoalhost:3000/restaurants");
+    return response.data;
   }
 
-  useEffect(() => {
-    fetchRestaurants();
-  }, []);
+
 
   const handleAddRestaurant = async (newRestaurant) => {
     try {
-      await fetch("http://localhost:3000/restaurants", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newRestaurant),
-      });
-      fetchRestaurants();
+      await axios.post("http://localhost:3000/restaurants", newRestaurant);
+      await queryClinet.invalidQueries({ queryKey: ["restaurants"] });
     } catch (error) {
       console.error("레스토랑 추가에 실패했습니다.", error);
     }
   };
 
-
+  if(isPending) return <div>로딩중입니다...</div>
+  if(isError)return<div>데이터 조회중 오류가 발생했습니다.</div>
 
   const filteredRestaurants = restaurants.filter(
     (restaurant) =>
       category === "전체" || restaurant.category === category
   );
 
-  function handleChangeCategory(newCategory){
+  function handleChangeCategory(newCategory) {
     dispatch(setCategory(newCategory));
   }
 
