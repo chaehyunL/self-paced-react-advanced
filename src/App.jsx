@@ -1,45 +1,28 @@
 import "./App.css";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+
 import Header from "./components/header/Header";
 import FilterableRestaurantList from "./components/main/FilterableRestaurantList";
 import Aside from "./components/aside/Aside";
 
-import { RESTAURANTS } from "./data/restaurants";
-import { useState, useEffect } from "react";
+const restaurantsUrl = "http://localhost:3000/restaurants";
 
-import { useSelector, useDispatch } from "react-redux";
-import { setCategory } from "./store/categorySlice";
-
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import axios from "axios";
-
-const fetchRestaurants = async () => {
-  const response = await axios.get("https://locoalhost:3000/restaurants");
+async function fetchRestaurants() {
+  const response = await axios.get(restaurantsUrl);
   return response.data;
-};
+}
 
-const addRestaurant = async (newRestaurant) => {
-  try {
-    await axios.post("http://localhost:3000/restaurants", newRestaurant);
-    await queryClinet.invalidQueries({ queryKey: ["restaurants"] });
-  } catch (error) {
-    console.error("레스토랑 추가에 실패했습니다.", error);
-  }
-};
-
-
+async function addRestaurant(newRestaurant) {
+  const response = await axios.post(restaurantsUrl, newRestaurant);
+  return response.data;
+}
 
 function App() {
-  const queryClinet = useQueryClient();
-  const category = useSelector(
-    (state) => state.category.selectedCategory
-  );
-
-  const dispatch = useDispatch();
-
+  const queryClient = useQueryClient();
+  const category = useSelector((state) => state.category.selectedCategory);
   const [isRestaurantInfoModalOpen, setIsRestaurantInfoModalOpen] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -53,26 +36,14 @@ function App() {
     queryFn: fetchRestaurants,
   });
 
-  const {mutation:addRestaurantMutation} =useMutation({
-    mutationFn:addRestaurant,
-    onSuccess:()=>{
-      queryClinet.invalidQueries({queryKey:["restaurants"]});
-    },
-    onError:(error)=>{
-    }
-  })
+  const { mutate: addRestaurantMutation } = useMutation({
+    mutationFn: addRestaurant,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["restaurants"] }),
+    onError: (error) => console.error("레스토랑 추가에 실패했습니다.", error),
+  });
 
-  const handleAddRestaurant(newRestaurant){
+  function handleAddRestaurant(newRestaurant) {
     addRestaurantMutation(newRestaurant);
-  }
-
-  const filteredRestaurants = restaurants.filter(
-    (restaurant) =>
-      category === "전체" || restaurant.category === category
-  );
-
-  function handleChangeCategory(newCategory) {
-    dispatch(setCategory(newCategory));
   }
 
   function handleOpenModal(restaurant) {
@@ -85,19 +56,16 @@ function App() {
     setIsRestaurantInfoModalOpen(false);
   }
 
-  function handleOpenAddModal() {
-    setIsAddModalOpen(true);
-  }
+  if (isPending) return <div>로딩중입니다...</div>;
+  if (isError) return <div>데이터 조회 중 오류가 발생했습니다.</div>;
 
-  function handleCloseAddModal() {
-    setIsAddModalOpen(false);
-  }
+  const filteredRestaurants = restaurants.filter(
+    (restaurant) => category === "전체" || restaurant.category === category
+  );
 
   return (
     <>
-      <Header
-        onOpenAddModal={handleOpenAddModal}
-      />
+      <Header onOpenAddModal={() => setIsAddModalOpen(true)} />
       <FilterableRestaurantList
         restaurants={filteredRestaurants}
         onOpenModal={handleOpenModal}
@@ -106,9 +74,8 @@ function App() {
         isModalOpen={isRestaurantInfoModalOpen}
         selectedRestaurant={selectedRestaurant}
         onCloseModal={handleCloseModal}
-
         isAddModalOpen={isAddModalOpen}
-        onCloseAddModal={handleCloseAddModal}
+        onCloseAddModal={() => setIsAddModalOpen(false)}
         onAddRestaurant={handleAddRestaurant}
       />
     </>
