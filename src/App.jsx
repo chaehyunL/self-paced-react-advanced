@@ -9,8 +9,28 @@ import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setCategory } from "./store/categorySlice";
 
-import { useQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import axios from "axios";
+
+const fetchRestaurants = async () => {
+  const response = await axios.get("https://locoalhost:3000/restaurants");
+  return response.data;
+};
+
+const addRestaurant = async (newRestaurant) => {
+  try {
+    await axios.post("http://localhost:3000/restaurants", newRestaurant);
+    await queryClinet.invalidQueries({ queryKey: ["restaurants"] });
+  } catch (error) {
+    console.error("레스토랑 추가에 실패했습니다.", error);
+  }
+};
+
+
 
 function App() {
   const queryClinet = useQueryClient();
@@ -23,6 +43,7 @@ function App() {
   const [isRestaurantInfoModalOpen, setIsRestaurantInfoModalOpen] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
   const {
     data: restaurants = [],
     isPending,
@@ -32,24 +53,18 @@ function App() {
     queryFn: fetchRestaurants,
   });
 
-  const fetchRestaurants = async () => {
-    const response = await axios.get("https://locoalhost:3000/restaurants");
-    return response.data;
-  }
-
-
-
-  const handleAddRestaurant = async (newRestaurant) => {
-    try {
-      await axios.post("http://localhost:3000/restaurants", newRestaurant);
-      await queryClinet.invalidQueries({ queryKey: ["restaurants"] });
-    } catch (error) {
-      console.error("레스토랑 추가에 실패했습니다.", error);
+  const {mutation:addRestaurantMutation} =useMutation({
+    mutationFn:addRestaurant,
+    onSuccess:()=>{
+      queryClinet.invalidQueries({queryKey:["restaurants"]});
+    },
+    onError:(error)=>{
     }
-  };
+  })
 
-  if(isPending) return <div>로딩중입니다...</div>
-  if(isError)return<div>데이터 조회중 오류가 발생했습니다.</div>
+  const handleAddRestaurant(newRestaurant){
+    addRestaurantMutation(newRestaurant);
+  }
 
   const filteredRestaurants = restaurants.filter(
     (restaurant) =>
