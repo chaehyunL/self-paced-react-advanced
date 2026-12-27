@@ -103,7 +103,7 @@ function AddRestaurantModal({ onCloseAddModal, onAddRestaurant }) {
       description: descriptionRef.current.value,
       category: categoryRef.current.value
     };
-    onAddRestaurant(newRestaurant);
+    onAddRestaurant(newRestaurant, {onSuccess: onCloseAddModal});
     onCloseAddModal();
   }
 

@@ -32,7 +32,7 @@ function App() {
   } = useQuery({
     queryKey: ["restaurants"],
     queryFn: fetchRestaurants,
-    staleTime:60_000*5
+    staleTime: 60_000 * 5
   });
 
   const { mutate: addRestaurantMutation } = useMutation({
@@ -41,9 +41,6 @@ function App() {
     onError: (error) => console.error("레스토랑 추가에 실패했습니다.", error),
   });
 
-  function handleAddRestaurant(newRestaurant) {
-    addRestaurantMutation(newRestaurant);
-  }
 
   function handleOpenModal(restaurant) {
     setSelectedRestaurant(restaurant);
@@ -54,7 +51,7 @@ function App() {
     setSelectedRestaurant(null);
     setIsRestaurantInfoModalOpen(false);
   }
-  
+
   const filteredRestaurants = restaurants.filter(
     (restaurant) => category === "전체" || restaurant.category === category
   );
@@ -72,7 +69,7 @@ function App() {
         onCloseModal={handleCloseModal}
         isAddModalOpen={isAddModalOpen}
         onCloseAddModal={() => setIsAddModalOpen(false)}
-        onAddRestaurant={handleAddRestaurant}
+        onAddRestaurant={addRestaurantMutation}
       />
     </>
   );
