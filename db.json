@@ -35,6 +35,24 @@
       "name": "도스타코스 선릉점",
       "description": "멕시칸 캐주얼 그릴",
       "category": "기타"
+    },
+    {
+      "id": "ZVmOGTXgTaw",
+      "name": "ㅇㅇㅇ",
+      "description": "",
+      "category": "한식"
+    },
+    {
+      "id": "Fl936BnnGPY",
+      "name": "ㅇㅇㅇ",
+      "description": "",
+      "category": "한식"
+    },
+    {
+      "id": "jCIShsW3m2Q",
+      "name": "dd",
+      "description": "",
+      "category": "한식"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
