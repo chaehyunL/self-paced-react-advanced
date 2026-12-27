@@ -52,8 +52,8 @@ function App() {
     setIsRestaurantInfoModalOpen(false);
   }
 
-  if(restaurants === undefined){
-    if(error) return <div>데이터 조회 중 오류가 발생했습니다...</div>
+  if (restaurants === undefined) {
+    if (error) return <div>데이터 조회 중 오류가 발생했습니다...</div>
     return <div>레스토랑 목록을 불러오는</div>
   }
 
@@ -64,10 +64,14 @@ function App() {
   return (
     <>
       <Header onOpenAddModal={() => setIsAddModalOpen(true)} />
-      <FilterableRestaurantList
-        restaurants={filteredRestaurants}
-        onOpenModal={handleOpenModal}
-      />
+      {filteredRestaurants.length === 0 ? (
+        <p>해당하는 음식점이 없습니다.</p>
+      ) : (
+        <FilterableRestaurantList
+          restaurants={filteredRestaurants}
+          onOpenModal={handleOpenModal}
+        />
+      )}
       <Aside
         isModalOpen={isRestaurantInfoModalOpen}
         selectedRestaurant={selectedRestaurant}
