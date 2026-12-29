@@ -54,7 +54,7 @@ function App() {
 
   if (restaurants === undefined) {
     if (error) return <div>데이터 조회 중 오류가 발생했습니다...</div>
-    return <div>레스토랑 목록을 불러오는</div>
+    return <div>레스토랑 목록을 불러오는 중입니다...</div>
   }
 
   const filteredRestaurants = restaurants.filter(
