@@ -48,12 +48,5 @@
       "description": "",
       "category": "한식"
     },
-    {
-      "id": "jCIShsW3m2Q",
-      "name": "dd",
-      "description": "",
-      "category": "한식"
-    }
-  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
